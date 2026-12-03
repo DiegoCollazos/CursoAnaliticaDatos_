@@ -1,0 +1,254 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ---------- Idioma y codificación ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+
+% ---------- Paquetes generales ----------
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{seqsplit}
+
+% ---------- Colores del curso ----------
+\definecolor{brandblue}{HTML}{1F4E78}
+\definecolor{brandgreen}{HTML}{1DB954}
+\definecolor{lightgray}{HTML}{F4F6F8}
+\definecolor{codebg}{HTML}{F5F5F5}
+
+% ---------- Encabezado y pie de página ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small Laboratorio de Simulación 4 --- Analítica de Datos}
+\fancyhead[R]{\small Módulo 4: Enfoques supervisados}
+\fancyfoot[C]{\small\thepage}
+
+% ---------- Estilo de secciones ----------
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{brandblue}}
+  {\thesection}{0.6em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{brandblue}}
+  {\thesubsection}{0.6em}{}
+
+% ---------- Cajas de actividades y notas ----------
+\newtcolorbox{actividad}[1][]{
+  breakable, enhanced, colback=lightgray, colframe=brandblue,
+  boxrule=0.8pt, arc=2pt, left=6pt, right=6pt, top=5pt, bottom=5pt,
+  title={\faPencil\ Actividad}, fonttitle=\bfseries\color{white},
+  colbacktitle=brandblue, #1
+}
+\newtcolorbox{nota}[1][]{
+  breakable, enhanced, colback=white, colframe=brandgreen,
+  boxrule=0.8pt, arc=2pt, left=6pt, right=6pt, top=5pt, bottom=5pt,
+  title={Nota}, fonttitle=\bfseries\color{white},
+  colbacktitle=brandgreen, #1
+}
+
+% ---------- Código / comandos ----------
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  breaklines=true,
+  frame=single,
+  framerule=0.3pt,
+  rulecolor=\color{gray!50},
+  columns=fullflexible,
+  keepspaces=true,
+}
+
+% ---------- Metadatos del PDF ----------
+\hypersetup{
+  pdftitle={Laboratorio de Simulación 4 - Analítica de Datos},
+  pdfauthor={Diego Fabián Collazos Huertas},
+  pdfsubject={Curso Analítica de Datos - Módulo 4},
+  colorlinks=true,
+  linkcolor=brandblue,
+  urlcolor=brandblue,
+  citecolor=brandblue,
+}
+
+% Sustituto simple para el icono de lápiz (evita depender de fontawesome)
+\newcommand{\faPencil}{\raisebox{-0.1em}{\textbf{\Large\textbullet}}}
+
+\title{\vspace{-2cm}}
+\date{}
+
+\begin{document}
+
+% ============================================================
+% PORTADA
+% ============================================================
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+
+{\Large Universidad Nacional de Colombia --- Sede Manizales}\\[0.2cm]
+{\large Facultad de Ingeniería y Arquitectura}\\[0.2cm]
+{\large Departamento de Ingeniería Eléctrica, Electrónica y Computación}\\[1.2cm]
+
+\rule{\linewidth}{1pt}\\[0.5cm]
+{\huge\bfseries\color{brandblue} Laboratorio de Simulación 4}\\[0.4cm]
+{\Large Implementación en Orange Data Mining}\\[0.5cm]
+\rule{\linewidth}{1pt}\\[1cm]
+
+{\large \textbf{Curso:} Analítica de Datos (Aprendizaje de máquina) --- Código 4200729}\\[0.3cm]
+{\large \textbf{Módulo:} 4 --- Modelado y evaluación de enfoques supervisados}\\[0.3cm]
+{\large \textbf{Docente:} Diego Fabián Collazos Huertas}\\[0.3cm]
+{\large \textbf{Modalidad:} trabajo en parejas}\\[1.5cm]
+
+\vfill
+
+{\small Este laboratorio hace parte de la nota de \textbf{Laboratorios de simulación (45\% de la evaluación)}, según el programa de la asignatura (\texttt{PROGRAMA.md}).}
+
+\end{titlepage}
+
+% ============================================================
+% OBJETIVOS
+% ============================================================
+\section{Objetivos}
+
+\begin{itemize}[leftmargin=1.2cm]
+  \item Reproducir en \textbf{Orange Data Mining} --- mediante programación visual, sin escribir código --- los clasificadores vistos en los notebooks \texttt{\seqsplit{4.2\_Introduccion\_Aprendizaje\_Supervisado\_Ejemplos.ipynb}} y \texttt{\seqsplit{4.6\_Clasificadores\_Clasicos\_Ejemplos.ipynb}} (kNN, árbol de decisión, SVM, Random Forest y red neuronal), y compararlos con el widget \textit{Test and Score}.
+  \item Aplicar \textbf{Linear Regression} --- con y sin regularización (Ridge, Lasso) --- sobre un problema de regresión real, y comparar su desempeño con las métricas MAE, RMSE y R².
+  \item Observar en Orange el mismo efecto de la \textbf{regularización} sobre el sobreajuste que se estudió en el notebook \texttt{\seqsplit{4.9\_Regresion\_Lineal\_y\_Redes\_Neuronales\_Ejemplos.ipynb}}, tanto en una red neuronal como en una regresión lineal.
+  \item Interpretar las métricas de clasificación (CA, AUC, F1, Precisión, Recall) y de regresión (MAE, RMSE, R²) que reporta Orange.
+\end{itemize}
+
+\begin{nota}
+Este taller \textbf{no reemplaza} los notebooks de Python; los complementa. La idea es que compares, para el mismo problema, qué tan distinto es resolverlo con código (scikit-learn) frente a resolverlo con programación visual (Orange) --- ver \texttt{1.2\_Orange\_Data\_Mining.md} para instalar la herramienta si aún no lo has hecho.
+\end{nota}
+
+% ============================================================
+% INSTRUCCIONES GENERALES
+% ============================================================
+\section{Instrucciones generales}
+
+\begin{enumerate}[leftmargin=1.2cm]
+  \item \textbf{Este laboratorio se desarrolla en parejas} (2 estudiantes), asignadas o conformadas según indique el docente.
+  \item Para cada parte del laboratorio, arma el flujo (\textit{workflow}) solicitado en el lienzo de Orange.
+  \item Cada vez que veas el ícono \faPencil\ \textbf{Actividad}, documenta la respuesta \textbf{directamente sobre el lienzo de Orange}, usando la herramienta de texto (clic derecho sobre un espacio vacío del lienzo $\to$ \textit{Text}, o el ícono ``T'' de la barra de herramientas) para agregar un cuadro de texto junto a los widgets correspondientes. No se entregan respuestas en un documento aparte: el workflow comentado \textbf{es} la respuesta.
+  \item Además, toma una captura de pantalla del resultado de cada actividad (el widget correspondiente ya abierto, mostrando el gráfico o la tabla) para incluirla en el PDF de evidencias.
+  \item Consulta la sección \textbf{Entregables} (al final de este documento) para el detalle de qué debes entregar y cómo.
+\end{enumerate}
+
+% ============================================================
+% PARTE 1
+% ============================================================
+\section{Parte 1 --- Comparación de clasificadores}
+
+Esta parte reproduce, con programación visual, el tipo de comparación de clasificadores que hicimos en Python en el notebook \texttt{4.6}, ahora sobre un dataset médico real: \textbf{Heart Disease} --- 303 pacientes que consultaron por dolor de pecho, con variables clínicas y una variable objetivo binaria (presencia o ausencia de enfermedad cardíaca).
+
+\subsection{1.1 Cargar el dataset y los cinco clasificadores}
+
+\begin{enumerate}[leftmargin=1.2cm]
+  \item Abre Orange y crea un workflow nuevo. Arrastra el widget \textbf{File} al lienzo. En el combo de selección de archivo, abre la lista de \textbf{datasets de muestra incluidos con Orange} y elige \texttt{heart\_disease.tab}. No necesitas descargar nada: este dataset viene empaquetado con la instalación.
+  \item Agrega un widget \textbf{Data Table} conectado a \textit{File} y confirma que hay 303 observaciones y una columna de clase (\textit{diagnosis}) con las categorías de presencia/ausencia de enfermedad.
+  \item Agrega, uno a la vez, los siguientes cinco widgets de la categoría \textit{Model} --- todos los que vimos en el notebook \texttt{4.6} y en el notebook \texttt{4.2}--- y conéctalos a \textit{File}: \textbf{kNN}, \textbf{Tree}, \textbf{SVM}, \textbf{Random Forest} y \textbf{Neural Network}. Deja los parámetros de cada uno en su valor por defecto por ahora.
+\end{enumerate}
+
+\subsection{1.2 Comparar los cinco modelos con Test and Score}
+
+\begin{enumerate}[leftmargin=1.2cm]
+  \item Agrega el widget \textbf{Test and Score} (categoría \textit{Evaluate»}) y conéctale: \textit{File} (como \textit{Data}) y los cinco modelos (cada uno como \textit{Learner}).
+  \item En el panel del widget, selecciona \textbf{Cross validation} con 5 \textit{folds} y activa \textbf{Stratified}, igual que en los notebooks 4.2 y 4.6.
+\end{enumerate}
+
+\begin{actividad}
+Observa la tabla de \textit{Test and Score}: anota el \textbf{CA} (accuracy) y el \textbf{AUC} de cada uno de los cinco modelos. ¿Cuál obtuvo el mejor desempeño? ¿Coincide con lo que esperarías después de ver, en el notebook \texttt{4.6}, que Random Forest suele superar a un único árbol de decisión gracias al \textit{bagging}? Incluye en tu PDF de evidencias una captura de la tabla completa de \textit{Test and Score}.
+\end{actividad}
+
+\subsection{1.3 Matriz de confusión y curvas ROC}
+
+\begin{enumerate}[leftmargin=1.2cm]
+  \item Agrega un widget \textbf{Confusion Matrix} conectado a \textit{Test and Score}, y revisa la matriz del modelo con mejor CA de la actividad anterior.
+  \item Agrega un widget \textbf{ROC Analysis} conectado también a \textit{Test and Score}. Este widget dibuja, en un mismo gráfico, la curva ROC de los cinco modelos a la vez --- igual que la diapositiva \textit{Clasificadores - Testeando modelos} de las diapositivas \texttt{4.1}.
+\end{enumerate}
+
+\begin{actividad}
+En un cuadro de texto junto a \textit{Confusion Matrix}, calcula a mano la precisión y el recall del modelo a partir de los valores TP/FP/FN/TN que muestra la matriz, y verifica que coincidan con los que reporta \textit{Test and Score}. Junto a \textit{ROC Analysis}, anota qué modelo tiene la curva más cercana a la esquina superior izquierda (el clasificador ``perfecto''). Incluye en tu PDF de evidencias una captura de ambos widgets.
+\end{actividad}
+
+% ============================================================
+% PARTE 2
+% ============================================================
+\section{Parte 2 --- Regularización en una red neuronal}
+
+Las diapositivas \texttt{4.7} y el notebook \texttt{4.9} muestran que el hiperparámetro de regularización de una red neuronal (\texttt{alpha}) controla el compromiso entre sobreajuste y \textit{underfitting}. Reproduzcámoslo en Orange, sobre el mismo dataset \textit{Heart Disease}.
+
+\begin{enumerate}[leftmargin=1.2cm]
+  \item Agrega \textbf{tres} widgets \textbf{Neural Network} conectados a \textit{File}. En el parámetro \textbf{Regularization} ($\alpha$), configura uno con un valor muy \textbf{bajo} (por ejemplo, 0.0001), otro con un valor \textbf{medio} (por ejemplo, 1) y otro con un valor muy \textbf{alto} (por ejemplo, 100).
+  \item Conecta los tres a un nuevo widget \textbf{Test and Score}, con la misma configuración de validación cruzada (5 \textit{folds}, \textit{Stratified}) de la Parte 1.
+\end{enumerate}
+
+\begin{actividad}
+Compara el CA y el AUC de las tres redes. ¿El desempeño mejora, empeora o se mantiene igual a medida que aumenta \texttt{alpha}? Relaciona tu respuesta con lo que encontró el notebook \texttt{4.9} sobre las dos ``lunas'' entrelazadas: con \texttt{alpha} muy bajo la red tiene más libertad para ajustarse (riesgo de sobreajuste), y con \texttt{alpha} muy alto sus pesos se ven forzados a ser pequeños (riesgo de \textit{underfitting}). Incluye en tu PDF de evidencias una captura de la tabla de \textit{Test and Score} con los tres valores de \texttt{alpha}.
+\end{actividad}
+
+% ============================================================
+% PARTE 3
+% ============================================================
+\section{Parte 3 --- Regresión lineal y regularización}
+
+Cerramos con un problema de \textbf{regresión}: predecir el valor medio de las viviendas de un vecindario a partir de sus características, usando el dataset de muestra \textbf{Housing} (precios de vivienda de Boston).
+
+\subsection{3.1 Cargar el dataset y los tres modelos de regresión}
+
+\begin{enumerate}[leftmargin=1.2cm]
+  \item Agrega un nuevo widget \textbf{File} y, en la lista de datasets de muestra, elige \texttt{housing.tab}. Confirma con un \textbf{Data Table} que la variable objetivo es numérica (el valor medio de la vivienda).
+  \item Agrega \textbf{tres} widgets \textbf{Linear Regression} conectados a \textit{File}. En el panel de cada uno, elige un tipo de regularización distinto: el primero \textbf{sin regularización}, el segundo \textbf{Ridge}, y el tercero \textbf{Lasso} --- las mismas tres opciones que vimos en las diapositivas \texttt{4.8} y en el notebook \texttt{4.9}.
+\end{enumerate}
+
+\subsection{3.2 Comparar desempeño y coeficientes}
+
+\begin{enumerate}[leftmargin=1.2cm]
+  \item Conecta los tres widgets \textbf{Linear Regression} a un nuevo \textbf{Test and Score}. Para datasets de regresión, el widget reporta \textbf{MAE}, \textbf{RMSE} y \textbf{R²} en vez de CA/AUC.
+  \item Conecta la salida \textbf{Coefficients} de cada uno de los tres widgets \textit{Linear Regression} a un \textbf{Data Table} distinto (tres \textit{Data Table} en total), y ordena cada tabla por el valor absoluto del coeficiente.
+\end{enumerate}
+
+\begin{actividad}
+En un cuadro de texto junto a \textit{Test and Score}, compara el MAE, el RMSE y el R² de los tres modelos: ¿la regularización mejora o empeora el desempeño sobre este dataset? Junto a las tres tablas de coeficientes, cuenta cuántos coeficientes quedaron en (casi) cero en el modelo \textbf{Lasso}, y compáralo con \textbf{Ridge} y con el modelo \textbf{sin regularizar}. ¿Coincide con lo que encontró el notebook \texttt{4.9} (que Lasso reduce varios coeficientes exactamente a cero, mientras que Ridge los reduce pero no los elimina)? Incluye en tu PDF de evidencias una captura de \textit{Test and Score} y de las tres tablas de coeficientes.
+\end{actividad}
+
+\subsection{3.3 Visualizar las predicciones}
+
+\begin{enumerate}[leftmargin=1.2cm]
+  \item Agrega un widget \textbf{Predictions}, conectado a \textit{File} (como \textit{Data}) y al mejor de los tres modelos de regresión según la actividad anterior (como \textit{Predictors}).
+  \item Conecta la salida de \textit{Predictions} a un \textbf{Scatter Plot}: en el eje X selecciona la variable objetivo real, y en el eje Y la columna de predicción que agregó \textit{Predictions}.
+\end{enumerate}
+
+\begin{actividad}[title={\faPencil\ Reflexión final}]
+Observa el \textit{Scatter Plot}: si el modelo predijera perfectamente, todos los puntos caerían sobre la diagonal. ¿Qué tan cerca de la diagonal están los puntos de tu mejor modelo? Como cuadro de texto de cierre en el workflow de la \textbf{Parte 3}, escriban en pareja una breve reflexión (5--8 líneas): en este problema particular, ¿la regularización ayudó más, igual o menos que en el ejemplo sintético de sobre-entrenamiento ($y=x^2$) del notebook \texttt{4.9}? ¿Por qué creen que pasa eso?
+\end{actividad}
+
+% ============================================================
+% ENTREGABLES
+% ============================================================
+\section{Entregables}
+
+La pareja debe subir al repositorio del curso (a través de la página de entregas) \textbf{dos tipos de archivo}:
+
+\begin{enumerate}[leftmargin=1.2cm]
+  \item \textbf{Los archivos \texttt{.ows} de los workflows armados en Orange} (uno por cada parte del laboratorio), \textbf{comentados con la herramienta de texto de Orange} tal como se indicó en cada actividad. El workflow comentado --- no un documento aparte --- es donde se responden las preguntas de cada actividad.
+  \item \textbf{Un único PDF con las capturas de pantalla} de los resultados obtenidos en cada una de las 5 actividades (\faPencil), claramente identificadas (por ejemplo, ``Actividad 1 --- Test and Score de los cinco clasificadores'').
+\end{enumerate}
+
+Nombra los archivos con los apellidos de ambos integrantes de la pareja, por ejemplo: \texttt{\seqsplit{apellido1\_apellido2\_parte1.ows}}, \texttt{\seqsplit{apellido1\_apellido2\_parte2.ows}}, \texttt{\seqsplit{apellido1\_apellido2\_parte3.ows}} y \texttt{\seqsplit{apellido1\_apellido2\_evidencias.pdf}}. Sube estos archivos desde la página de entregas del curso, seleccionando la categoría \textbf{Laboratorio de Simulación 4}.
+
+\begin{nota}
+Este laboratorio corresponde a la cuarta entrega del componente \textbf{Laboratorios de simulación (45\% de la nota)}. Fecha límite: \textbf{miércoles 9 de diciembre de 2026, 11:59 p.\,m.} --- revisa también \texttt{entregas/README.md} por si esta fecha llegara a actualizarse.
+\end{nota}
+
+\end{document}
